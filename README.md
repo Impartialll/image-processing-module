@@ -102,16 +102,39 @@ curl -H "X-API-Key: $API_KEY" -F file=@samples/landscape.jpg \
 
 ## Тести
 
-```bash
+Потрібен Python 3.13. Команди виконуються в папці проєкту.
+
+Windows (cmd):
+
+```bat
 python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements-dev.txt
+.venv\Scripts\activate
+python -m pip install -r requirements-dev.txt
 python -m pytest -q
 ```
 
-У Windows середовище активує `.venv\Scripts\activate`.
+Linux і macOS:
 
-Навантажувальний тест надсилає більше запитів, ніж дозволяє типовий ліміт, тому спершу збільште `RATE_LIMIT_PER_MINUTE` у `.env` і перезапустіть модуль.
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-dev.txt
+python -m pytest -q
+```
+
+### Навантажувальні тести
+
+Модуль має бути запущений. Тест надсилає більше запитів, ніж дозволяє типовий ліміт, тому спершу вкажіть у `.env` значення `RATE_LIMIT_PER_MINUTE=1000000` і виконайте `docker compose up -d --wait`. Після тесту поверніть 120 і повторіть цю команду.
+
+Windows (cmd):
+
+```bat
+for /f "tokens=2 delims==" %k in ('findstr /b "API_KEY=" .env') do set "API_KEY=%k"
+python loadtest/load_test.py --users 10 --requests 1000
+python loadtest/limit_test.py
+```
+
+Linux і macOS:
 
 ```bash
 export API_KEY="$(sed -n 's/^API_KEY=//p' .env)"
