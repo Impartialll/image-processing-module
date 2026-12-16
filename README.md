@@ -1,0 +1,115 @@
+# Модуль обробки зображень (Image-Processing-модуль)
+
+Індивідуальне завдання з технологічної практики, варіант 14.
+Виконавець: Мельничук Максим Русланович, група ІПЗ-41, РДГУ.
+
+Модуль зменшує та обрізає зображення JPEG, PNG і WebP. Працює через REST API та вебсторінку.
+
+## Запуск у Docker
+
+Потрібні Docker Engine або Docker Desktop і Docker Compose v2.
+
+Linux, macOS, Git Bash або WSL:
+
+```bash
+./scripts/deploy.sh 1.1.0
+./scripts/smoke.sh
+```
+
+`deploy.sh` створює `.env` з випадковим ключем, збирає образ, запускає контейнери та чекає на перевірку стану. Якщо нова версія не запускається, скрипт повертає попередню.
+
+PowerShell без bash:
+
+```powershell
+Copy-Item .env.example .env
+$bytes = New-Object byte[] 32
+[Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
+$key = -join ($bytes | ForEach-Object { $_.ToString("x2") })
+(Get-Content .env) -replace "^API_KEY=.*", "API_KEY=$key" | Set-Content .env -Encoding ascii
+docker compose up -d --build --wait
+```
+
+| Адреса | Призначення |
+|---|---|
+| http://127.0.0.1:8000 | вебсторінка модуля |
+| http://127.0.0.1:8000/docs | документація API |
+| http://127.0.0.1:9090 | Prometheus |
+
+Ключ для форми та API записано в `.env` у змінній `API_KEY`. Зупинка: `docker compose down`.
+
+## API
+
+Заголовок `X-API-Key` обов'язковий. Дані передаються як `multipart/form-data`.
+
+| Запит | Поля | Дія |
+|---|---|---|
+| `POST /api/v1/images/resize` | `file`, `width` та/або `height`, `keep_aspect` | зменшення |
+| `POST /api/v1/images/crop` | `file`, `x`, `y`, `width`, `height` | обрізка |
+| `GET /health/live`, `GET /health/ready` | – | стан модуля |
+
+Необов'язкові поля обох операцій: `output_format` (`original`, `jpeg`, `png`, `webp`) і `quality` (1–95, для JPEG та WebP).
+
+```bash
+API_KEY="$(sed -n 's/^API_KEY=//p' .env)"
+
+curl -H "X-API-Key: $API_KEY" -F file=@samples/landscape.jpg \
+  -F width=640 http://127.0.0.1:8000/api/v1/images/resize -o resized.jpg
+
+curl -H "X-API-Key: $API_KEY" -F file=@samples/landscape.jpg \
+  -F x=1000 -F y=150 -F width=768 -F height=640 -F output_format=webp \
+  http://127.0.0.1:8000/api/v1/images/crop -o cropped.webp
+```
+
+| Код | Причина |
+|---|---|
+| 401 | немає ключа або він неправильний |
+| 411 | немає заголовка `Content-Length` |
+| 413 | перевищено розмір файлу або кількість пікселів |
+| 415 | формат не підтримується або файл пошкоджений |
+| 422 | неправильні параметри |
+| 429 | перевищено ліміт запитів |
+| 503 | усі місця для обробки зайняті |
+
+## Налаштування
+
+| Змінна | Типове значення | Призначення |
+|---|---|---|
+| `API_KEY` | – | ключ доступу, щонайменше 24 символи |
+| `LOG_LEVEL` | `INFO` | рівень журналу |
+| `MAX_UPLOAD_MB` | `10` | найбільший розмір файлу |
+| `MAX_PIXELS` | `16000000` | найбільша кількість пікселів |
+| `MAX_CONCURRENT_JOBS` | `2` | кількість одночасних операцій |
+| `RATE_LIMIT_PER_MINUTE` | `120` | запитів за хвилину з однієї адреси |
+
+Після зміни `.env` виконайте `docker compose up -d`, вказавши ту саму `APP_VERSION`, або повторіть `deploy.sh`.
+
+## Тести
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements-dev.txt
+python -m pytest -q
+```
+
+У Windows середовище активує `.venv\Scripts\activate`.
+
+Навантажувальний тест надсилає більше запитів, ніж дозволяє типовий ліміт, тому спершу збільште `RATE_LIMIT_PER_MINUTE` у `.env` і перезапустіть модуль.
+
+```bash
+export API_KEY="$(sed -n 's/^API_KEY=//p' .env)"
+python loadtest/load_test.py --users 10 --requests 1000
+python loadtest/limit_test.py
+```
+
+## Структура
+
+| Шлях | Вміст |
+|---|---|
+| `app/` | код модуля та вебсторінка |
+| `tests/` | автоматичні тести |
+| `loadtest/` | навантажувальні тести |
+| `scripts/` | розгортання та перевірка після нього |
+| `monitoring/` | налаштування Prometheus і сповіщень |
+| `.github/workflows/ci.yml` | тести, пробне розгортання, публікація образу |
+| `docs/` | архітектура та супровід |

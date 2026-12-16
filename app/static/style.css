@@ -1,0 +1,33 @@
+:root { --ink: #17211f; --muted: #5a6865; --line: #cbd5d2; --accent: #0b6b57; --soft: #eef3f1; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; color: var(--ink); background: #fff; font: 16px/1.45 system-ui, sans-serif; }
+header { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; align-items: center; padding: 16px 28px; border-bottom: 1px solid var(--line); }
+h1 { margin: 0; font-size: 21px; }
+a { color: var(--accent); }
+main { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 32px; padding: 24px 28px; }
+form { display: grid; gap: 16px; align-content: start; }
+label { display: grid; gap: 5px; font-size: 14px; }
+input, select, button { width: 100%; font: inherit; min-height: 40px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 5px; background: #fff; color: inherit; }
+input[type="radio"], input[type="checkbox"] { width: 18px; min-height: 18px; accent-color: var(--accent); }
+:focus-visible { outline: 3px solid #e3a32b; outline-offset: 2px; }
+fieldset { margin: 0; padding: 0; border: 0; }
+legend { padding: 0; margin-bottom: 6px; font-size: 14px; }
+.modes { display: flex; flex-wrap: wrap; gap: 6px 20px; }
+.modes label, .check { display: flex; align-items: center; gap: 8px; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: end; }
+.hint, #message { margin: 0; font-size: 14px; color: var(--muted); }
+#message.error { color: #a32020; }
+button { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; cursor: pointer; }
+button:disabled { opacity: .6; cursor: wait; }
+.views { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+figure { margin: 0; }
+figcaption { margin-bottom: 8px; font-weight: 600; }
+figcaption span { color: var(--muted); font-weight: 400; }
+figure > div { position: relative; min-height: 220px; background: var(--soft); line-height: 0; }
+figure img { max-width: 100%; height: auto; }
+#stage.cropping { cursor: crosshair; touch-action: none; }
+#stage.cropping img { user-select: none; }
+#selection { position: absolute; border: 2px solid #e3a32b; background: rgb(227 163 43 / 22%); pointer-events: none; }
+#download { display: inline-block; margin-top: 12px; }
+@media (max-width: 900px) { main, .views { grid-template-columns: 1fr; } }

@@ -1,0 +1,24 @@
+groups:
+  - name: image-module
+    rules:
+      - alert: ModuleDown
+        expr: up{job="image-module"} == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: Модуль обробки зображень недоступний
+      - alert: ServerErrors
+        expr: sum(rate(http_requests_total{status=~"5.."}[5m])) > 0.05
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: Зросла кількість помилок сервера
+      - alert: SlowRequests
+        expr: histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{route=~"/api/.*"}[5m]))) > 2
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: 95-й процентиль часу відповіді перевищує 2 секунди

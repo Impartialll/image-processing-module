@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Модуль обробки зображень</title>
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <h1>Модуль обробки зображень</h1>
+    <nav><a href="/docs">Документація API</a></nav>
+  </header>
+  <main>
+    <form id="form">
+      <label>API-ключ
+        <input id="key" type="password" autocomplete="off" required>
+      </label>
+      <label>Файл (JPEG, PNG, WebP)
+        <input id="file" type="file" accept="image/jpeg,image/png,image/webp" required>
+      </label>
+      <fieldset class="modes">
+        <legend>Операція</legend>
+        <label><input type="radio" name="mode" value="resize" checked> Зменшення</label>
+        <label><input type="radio" name="mode" value="crop"> Обрізка</label>
+      </fieldset>
+      <div id="position" class="pair" hidden>
+        <label>X, пікс. <input id="x" type="number" min="0" value="0"></label>
+        <label>Y, пікс. <input id="y" type="number" min="0" value="0"></label>
+      </div>
+      <div class="pair">
+        <label>Ширина, пікс. <input id="width" type="number" min="1"></label>
+        <label>Висота, пікс. <input id="height" type="number" min="1"></label>
+      </div>
+      <label id="aspect-row" class="check"><input id="aspect" type="checkbox" checked> Зберігати пропорції</label>
+      <p id="hint" class="hint" hidden>Виділіть область мишею на вихідному зображенні або введіть координати.</p>
+      <div class="pair">
+        <label>Формат
+          <select id="format">
+            <option value="original">Як у файлі</option>
+            <option value="jpeg">JPEG</option>
+            <option value="png">PNG</option>
+            <option value="webp">WebP</option>
+          </select>
+        </label>
+        <label>Якість (1–95) <input id="quality" type="number" min="1" max="95" value="85"></label>
+      </div>
+      <button id="submit" type="submit">Обробити</button>
+      <p id="message" role="status"></p>
+    </form>
+    <section class="views">
+      <figure>
+        <figcaption>Вихідне <span id="source-info"></span></figcaption>
+        <div id="stage"><img id="source" alt="Вихідне зображення" draggable="false" hidden><div id="selection" hidden></div></div>
+      </figure>
+      <figure>
+        <figcaption>Результат <span id="result-info"></span></figcaption>
+        <div><img id="result" alt="Результат обробки" hidden></div>
+        <a id="download" hidden>Завантажити результат</a>
+      </figure>
+    </section>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>
