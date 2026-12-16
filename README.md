@@ -5,29 +5,46 @@
 
 Модуль зменшує та обрізає зображення JPEG, PNG і WebP. Працює через REST API та вебсторінку.
 
-## Запуск у Docker
+## Швидкий запуск
 
-Потрібні Docker Engine або Docker Desktop і Docker Compose v2.
+Потрібен лише [Docker Desktop](https://www.docker.com/products/docker-desktop/) (у Linux – Docker Engine з Docker Compose v2). Перед запуском він має працювати: статус **Engine running**. Під час першого запуску потрібен Інтернет.
 
-Linux, macOS, Git Bash або WSL:
+**Windows.** Розпакуйте архів і двічі клацніть `start.bat`. Він створить ключ, запустить модуль, покаже ключ у вікні та відкриє вебсторінку.
+
+**Linux, macOS, Git Bash або WSL:**
 
 ```bash
 ./scripts/deploy.sh 1.1.0
-./scripts/smoke.sh
+grep API_KEY .env
 ```
 
-`deploy.sh` створює `.env` з випадковим ключем, збирає образ, запускає контейнери та чекає на перевірку стану. Якщо нова версія не запускається, скрипт повертає попередню.
+**Перевірка роботи:**
 
-PowerShell без bash:
+1. Відкрийте http://127.0.0.1:8000 і вставте ключ у поле «API-ключ».
+2. Виберіть файл `samples/landscape.jpg`, вкажіть ширину 640 і натисніть «Обробити». Результат матиме розмір 640×427.
+3. Виберіть «Обрізка», виділіть область мишею та знову натисніть «Обробити».
 
-```powershell
-Copy-Item .env.example .env
-$bytes = New-Object byte[] 32
-[Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
-$key = -join ($bytes | ForEach-Object { $_.ToString("x2") })
-(Get-Content .env) -replace "^API_KEY=.*", "API_KEY=$key" | Set-Content .env -Encoding ascii
+Зупинка: `docker compose down`.
+
+<details>
+<summary>Windows: запуск вручну з командного рядка (cmd)</summary>
+
+```bat
+copy /Y .env.example .env
+powershell -NoProfile -Command "$k = -join (1..2 | ForEach-Object { [guid]::NewGuid().ToString('N') }); (Get-Content .env) -replace '^API_KEY=.*', ('API_KEY=' + $k) | Set-Content .env -Encoding ascii"
 docker compose up -d --build --wait
+type .env
 ```
+
+</details>
+
+| Проблема | Рішення |
+|---|---|
+| `failed to connect to the docker API` | запустити Docker Desktop і дочекатися **Engine running** |
+| `port is already allocated` | закрити програму, яка займає порт 8000 або 9090 |
+| `Неправильний або відсутній API-ключ` | скопіювати з `.env` лише значення після `API_KEY=` |
+
+Адреси після запуску:
 
 | Адреса | Призначення |
 |---|---|
@@ -35,7 +52,7 @@ docker compose up -d --build --wait
 | http://127.0.0.1:8000/docs | документація API |
 | http://127.0.0.1:9090 | Prometheus |
 
-Ключ для форми та API записано в `.env` у змінній `API_KEY`. Зупинка: `docker compose down`.
+Ключ записано у файлі `.env` у змінній `API_KEY`. Сценарій `deploy.sh` після оновлення чекає на перевірку стану. Якщо нова версія не запускається, він повертає попередню. Коротка автоматична перевірка: `./scripts/smoke.sh`.
 
 ## API
 
